@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="AcademiQ — Find postdoc, PhD, fellowship and faculty positions worldwide. Real-time scraping from 28+ academic job boards."/>
+  <meta name="theme-color" content="#4F46E5"/>
+  <title>AcademiQ — Global Academic Research Positions</title>
+
+  <!-- Tabler Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css"/>
+  <!-- App CSS -->
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- Toast container -->
+<div id="toast-container" class="toast-container" role="alert" aria-live="polite"></div>
+
+<!-- ══════════════════════════════════════
+     HEADER
+══════════════════════════════════════ -->
+<header class="site-header" role="banner">
+  <div class="container header-inner">
+    <a href="/" class="logo" aria-label="AcademiQ Home">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L3 7l9 5 9-5-9-5zM3 17l9 5 9-5M3 12l9 5 9-5"/></svg>
+      </div>
+      <span class="logo-text">AcademiQ</span>
+      <span class="logo-sub">Research Portal</span>
+    </a>
+
+    <div class="header-right">
+      <!-- Live indicator -->
+      <div class="live-badge connecting" id="live-badge" aria-live="polite">
+        <span class="live-dot" id="live-dot"></span>
+        <span id="live-txt">Connecting…</span>
+      </div>
+
+      <!-- Theme toggle -->
+      <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Switch to Night mode" aria-label="Toggle theme">
+        <i class="ti ti-moon"></i>
+      </button>
+
+      <!-- Admin button -->
+      <button class="hbtn" id="admin-hbtn" onclick="onAdminBtnClick()" aria-label="Admin panel">
+        <i class="ti ti-shield"></i> Admin
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════
+     NAVIGATION TABS
+══════════════════════════════════════ -->
+<nav class="nav-tabs" role="tablist" aria-label="Main navigation">
+  <button class="nav-tab active" role="tab" aria-selected="true"  onclick="goTab('search')"  aria-controls="page-search">
+    <i class="ti ti-search" aria-hidden="true"></i> Search
+  </button>
+  <button class="nav-tab" role="tab" aria-selected="false" onclick="goTab('results')" aria-controls="page-results">
+    <i class="ti ti-list" aria-hidden="true"></i> Results
+    <span class="tab-badge" id="results-badge" style="display:none" aria-label="Result count"></span>
+  </button>
+  <button class="nav-tab" role="tab" aria-selected="false" onclick="goTab('sources')" aria-controls="page-sources">
+    <i class="ti ti-database" aria-hidden="true"></i> Sources
+  </button>
+  <button class="nav-tab" role="tab" aria-selected="false" onclick="goTab('admin')"   aria-controls="page-admin">
+    <i class="ti ti-shield-check" aria-hidden="true"></i> Admin
+    <span class="tab-badge" id="pending-badge" style="display:none" aria-label="Pending requests"></span>
+  </button>
+  <button class="nav-tab" role="tab" aria-selected="false" onclick="goTab('request')" aria-controls="page-request">
+    <i class="ti ti-plus" aria-hidden="true"></i> Request
+  </button>
+  <button class="nav-tab" id="settings-tab" role="tab" aria-selected="false" onclick="goTab('settings')" aria-controls="page-settings" style="display:none">
+    <i class="ti ti-settings" aria-hidden="true"></i> Settings
+  </button>
+</nav>
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section class="hero-section" id="hero-section" aria-label="Site introduction">
+  <div class="container">
+    <h1 class="hero-title">Find Your Next <span>Research Position</span></h1>
+    <p class="hero-sub">Real-time scraping from 28+ academic job boards worldwide — no AI API key required</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════ -->
+<main id="main-content">
+
+  <!-- ─── SEARCH PAGE ─── -->
+  <section id="page-search" class="page active" role="tabpanel" aria-labelledby="tab-search">
+    <div class="container">
+
+      <div class="section-label">Position type</div>
+      <div class="chips-group" id="position-chips" role="group" aria-label="Position type filter">
+        <button class="chip selected" data-v="postdoctoral"     onclick="toggleChip(this)"><i class="ti ti-microscope" aria-hidden="true"></i> Postdoctoral</button>
+        <button class="chip"          data-v="phd"              onclick="toggleChip(this)"><i class="ti ti-school"     aria-hidden="true"></i> PhD</button>
+        <button class="chip"          data-v="internship"       onclick="toggleChip(this)"><i class="ti ti-briefcase"  aria-hidden="true"></i> Internship</button>
+        <button class="chip"          data-v="faculty"          onclick="toggleChip(this)"><i class="ti ti-user-star"  aria-hidden="true"></i> Faculty</button>
+        <button class="chip"          data-v="fellowship"       onclick="toggleChip(this)"><i class="ti ti-award"      aria-hidden="true"></i> Fellowship</button>
+        <button class="chip"          data-v="research_scientist" onclick="toggleChip(this)"><i class="ti ti-atom"     aria-hidden="true"></i> Research Scientist</button>
+      </div>
+
+      <div class="section-label">Research field</div>
+      <div class="chips-group" id="field-chips" role="group" aria-label="Research field filter">
+        <button class="chip selected" data-v="computational_biology" onclick="toggleChip(this)"><i class="ti ti-dna"       aria-hidden="true"></i> Computational Biology</button>
+        <button class="chip"          data-v="bioinformatics"         onclick="toggleChip(this)"><i class="ti ti-chart-dots" aria-hidden="true"></i> Bioinformatics</button>
+        <button class="chip selected" data-v="machine_learning"       onclick="toggleChip(this)"><i class="ti ti-brain"     aria-hidden="true"></i> ML / AI</button>
+        <button class="chip"          data-v="computer_science"       onclick="toggleChip(this)"><i class="ti ti-cpu"       aria-hidden="true"></i> Computer Science</button>
+        <button class="chip"          data-v="genomics"               onclick="toggleChip(this)"><i class="ti ti-dna-2"     aria-hidden="true"></i> Genomics</button>
+        <button class="chip"          data-v="systems_biology"        onclick="toggleChip(this)"><i class="ti ti-hierarchy" aria-hidden="true"></i> Systems Biology</button>
+        <button class="chip"          data-v="neuroscience"           onclick="toggleChip(this)"><i class="ti ti-brain"     aria-hidden="true"></i> Neuroscience</button>
+        <button class="chip"          data-v="structural_biology"     onclick="toggleChip(this)"><i class="ti ti-hexagons"  aria-hidden="true"></i> Structural Biology</button>
+        <button class="chip"          data-v="mathematics"            onclick="toggleChip(this)"><i class="ti ti-math"      aria-hidden="true"></i> Mathematics</button>
+        <button class="chip"          data-v="chemistry"              onclick="toggleChip(this)"><i class="ti ti-flask"     aria-hidden="true"></i> Chemistry</button>
+        <button class="chip"          data-v="physics"                onclick="toggleChip(this)"><i class="ti ti-rocket"    aria-hidden="true"></i> Physics</button>
+        <button class="chip"          data-v="ecology"                onclick="toggleChip(this)"><i class="ti ti-leaf"      aria-hidden="true"></i> Ecology</button>
+        <button class="chip"          data-v="immunology"             onclick="toggleChip(this)"><i class="ti ti-shield"    aria-hidden="true"></i> Immunology</button>
+        <button class="chip"          data-v="data_science"           onclick="toggleChip(this)"><i class="ti ti-chart-bar" aria-hidden="true"></i> Data Science</button>
+      </div>
+
+      <fieldset class="filter-grid" aria-label="Search filters">
+        <legend class="sr-only">Search filters</legend>
+        <div>
+          <label class="field-label" for="f-country">Country</label>
+          <select class="field-input" id="f-country">
+            <option value="all">🌍 All countries worldwide</option>
+            <option>United States</option><option>United Kingdom</option><option>Germany</option>
+            <option>France</option><option>Canada</option><option>Australia</option>
+            <option>Netherlands</option><option>Switzerland</option><option>Sweden</option>
+            <option>Denmark</option><option>Norway</option><option>Finland</option>
+            <option>China</option><option>Japan</option><option>Singapore</option>
+            <option>India</option><option>Italy</option><option>Spain</option>
+            <option>Belgium</option><option>Austria</option><option>Israel</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="f-deadline">Deadline</label>
+          <select class="field-input" id="f-deadline">
+            <option value="any">Any time</option>
+            <option value="30">Within 30 days</option>
+            <option value="60">Within 60 days</option>
+            <option value="90">Within 90 days</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="f-count">Results limit</label>
+          <select class="field-input" id="f-count">
+            <option value="25">25 results</option>
+            <option value="50" selected>50 results</option>
+            <option value="100">100 results</option>
+            <option value="200">200 results</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="f-sort">Sort by</label>
+          <select class="field-input" id="f-sort">
+            <option value="date">Most recent</option>
+            <option value="deadline">Deadline soonest</option>
+            <option value="country">Country A–Z</option>
+            <option value="institute">Institute A–Z</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <div class="search-bar" role="search">
+        <div class="search-wrap">
+          <i class="ti ti-search search-icon" aria-hidden="true"></i>
+          <input type="search" class="field-input search-input" id="search-input"
+                 placeholder="Keywords, PI name, university, technique…"
+                 aria-label="Search keywords"
+                 onkeydown="if(event.key==='Enter') doSearch(false)"/>
+        </div>
+        <button class="btn btn-primary" id="search-btn" onclick="doSearch(false)">
+          <i class="ti ti-search" aria-hidden="true"></i> Search Live
+        </button>
+        <button class="btn btn-secondary" id="cache-btn" onclick="doSearch(true)" title="Search cached jobs instantly">
+          <i class="ti ti-database" aria-hidden="true"></i> From Cache
+        </button>
+      </div>
+
+      <div class="alert alert-info" style="font-size:13px">
+        <i class="ti ti-info-circle" aria-hidden="true"></i>
+        <span><strong>Search Live</strong> scrapes real job boards now and returns matching results.
+        <strong>From Cache</strong> instantly searches already-collected jobs with no network calls.</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── RESULTS PAGE ─── -->
+  <section id="page-results" class="page" role="tabpanel" aria-labelledby="tab-results">
+    <div class="container">
+
+      <!-- Scrape progress bar -->
+      <div class="progress-card" id="progress-card" role="status" aria-live="polite">
+        <div class="progress-header">
+          <div>
+            <div class="progress-title" id="prog-title">Scraping job boards…</div>
+            <div class="progress-source">
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="prog-source">Starting…</span>
+            </div>
+          </div>
+          <div class="progress-pct" id="prog-pct" aria-label="Progress percentage">0%</div>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-fill" id="prog-fill"></div>
+        </div>
+        <div class="progress-footer">
+          <span id="prog-found">0 jobs found</span>
+          <span id="prog-srcs">0 / 0 sources</span>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="results-content">
+        <div class="empty-state">
+          <span class="icon"><i class="ti ti-telescope" aria-hidden="true"></i></span>
+          <h3>No search yet</h3>
+          <p>Select your filters and click <strong>Search Live</strong> to scrape real job boards,
+             or <strong>From Cache</strong> to search stored jobs instantly.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── SOURCES PAGE ─── -->
+  <section id="page-sources" class="page" role="tabpanel" aria-labelledby="tab-sources">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Job Sources</h2>
+          <p class="section-sub">All indexed job boards and career pages. Toggle to include or exclude from scraping.</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="loadSources()">
+          <i class="ti ti-refresh" aria-hidden="true"></i> Refresh
+        </button>
+      </div>
+      <div class="sources-grid" id="sources-grid" aria-label="Job sources">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── ADMIN PAGE ─── -->
+  <section id="page-admin" class="page" role="tabpanel" aria-labelledby="tab-admin">
+    <div class="container">
+
+      <!-- Locked state -->
+      <div id="admin-locked-msg" class="empty-state" style="padding:4rem 1rem">
+        <span class="icon"><i class="ti ti-lock" aria-hidden="true"></i></span>
+        <h3>Admin Access Required</h3>
+        <p>Log in with your admin credentials to manage source requests, scraping, and settings.</p>
+        <div class="empty-action">
+          <button class="btn btn-primary" onclick="openLoginModal()">
+            <i class="ti ti-login" aria-hidden="true"></i> Log in as Admin
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin content -->
+      <div id="admin-content" style="display:none">
+
+        <!-- Stats -->
+        <div class="stats-grid" role="region" aria-label="System statistics">
+          <div class="stat-card">
+            <div class="stat-number" id="st-jobs">—</div>
+            <div class="stat-label">Jobs Cached</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="st-src">—</div>
+            <div class="stat-label">Active Sources</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="st-pr">—</div>
+            <div class="stat-label">Pending</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="st-new">—</div>
+            <div class="stat-label">Added Last Run</div>
+          </div>
+        </div>
+
+        <!-- Scrape controls -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <div class="card-icon"><i class="ti ti-refresh" aria-hidden="true"></i></div>
+            <h3 class="card-title">Scrape Controls</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button class="btn btn-primary" id="scrape-all-btn" onclick="triggerScrape()">
+              <i class="ti ti-refresh" aria-hidden="true"></i> Scrape All Sources Now
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="clearCache()">
+              <i class="ti ti-trash" aria-hidden="true"></i> Clear Cache
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="loadLog()">
+              <i class="ti ti-clock" aria-hidden="true"></i> Refresh Log
+            </button>
+          </div>
+          <div id="scrape-admin-status" class="alert alert-info" style="display:none">
+            <span class="spinner" aria-hidden="true"></span>
+            Scraping all active sources in background — watch the Results tab for live progress.
+          </div>
+        </div>
+
+        <!-- Pending requests -->
+        <div class="mb-3">
+          <div class="section-header">
+            <div class="section-label" style="margin:0">Source Requests</div>
+            <button class="btn btn-secondary btn-sm" onclick="loadRequests()">
+              <i class="ti ti-refresh" aria-hidden="true"></i> Refresh
+            </button>
+          </div>
+          <div id="requests-list" aria-label="Source requests">
+            <div class="empty-state" style="padding:2rem">
+              <span class="icon"><i class="ti ti-inbox" aria-hidden="true"></i></span>
+              <h3>No requests yet</h3>
+              <p>User-submitted source requests appear here.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scrape log -->
+        <div>
+          <div class="section-label">Scrape Log</div>
+          <div id="log-list" aria-label="Scrape history">
+            <div class="skeleton"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── REQUEST PAGE ─── -->
+  <section id="page-request" class="page" role="tabpanel" aria-labelledby="tab-request">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Suggest a Job Source</h2>
+          <p class="section-sub">Submit a job board or university careers page for inclusion.
+             The admin receives an email with one-click approve/reject buttons.</p>
+        </div>
+      </div>
+
+      <form style="max-width:560px" onsubmit="submitRequest(); return false;" novalidate>
+        <div class="filter-row">
+          <label class="field-label" for="req-name">Organization / page name *</label>
+          <input type="text" class="field-input" id="req-name" placeholder="e.g. EMBL Career Portal" required/>
+        </div>
+        <div class="filter-row">
+          <label class="field-label" for="req-url">URL of job listings page *</label>
+          <input type="url" class="field-input" id="req-url" placeholder="https://…" required/>
+        </div>
+        <div class="filter-row">
+          <label class="field-label" for="req-type">Source type *</label>
+          <select class="field-input" id="req-type" required>
+            <option value="">Select type…</option>
+            <option value="university">University</option>
+            <option value="institute">Research institute</option>
+            <option value="job_board">Job board / aggregator</option>
+            <option value="society">Scientific society</option>
+            <option value="government">Government / funding agency</option>
+            <option value="industry">Industry / biotech</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <label class="field-label" for="req-country">Country *</label>
+          <select class="field-input" id="req-country" required>
+            <option value="">Select country…</option>
+            <option>United States</option><option>United Kingdom</option><option>Germany</option>
+            <option>France</option><option>Canada</option><option>Australia</option>
+            <option>Netherlands</option><option>Switzerland</option><option>India</option>
+            <option>Sweden</option><option>Denmark</option><option>Japan</option>
+            <option>Singapore</option><option>Italy</option><option>Spain</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <label class="field-label" for="req-email">Your email (for status notification)</label>
+          <input type="email" class="field-input" id="req-email" placeholder="you@university.edu"/>
+        </div>
+        <div class="filter-row">
+          <label class="field-label" for="req-notes">Why add this source?</label>
+          <textarea class="field-input" id="req-notes" placeholder="Describe the positions listed and why this is valuable…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <i class="ti ti-send" aria-hidden="true"></i> Submit for Review
+        </button>
+        <div id="req-alert" class="alert alert-success" style="display:none">
+          <i class="ti ti-circle-check" aria-hidden="true"></i>
+          Submitted! The admin will review and you'll be notified by email.
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ─── SETTINGS PAGE (admin only) ─── -->
+  <section id="page-settings" class="page" role="tabpanel" aria-labelledby="tab-settings">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Admin Settings</h2>
+          <p class="section-sub">Manage email, SMTP, auto-scrape configuration and your password.</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="doLogout()">
+          <i class="ti ti-logout" aria-hidden="true"></i> Logout
+        </button>
+      </div>
+
+      <div class="settings-grid">
+
+        <!-- Email & SMTP -->
+        <div class="settings-card">
+          <h3 class="settings-card-title">
+            <i class="ti ti-mail" aria-hidden="true"></i> Email &amp; SMTP
+          </h3>
+          <div class="filter-row">
+            <label class="field-label" for="cfg-ae">Admin email</label>
+            <input type="email" class="field-input" id="cfg-ae" placeholder="nishant.kk@outlook.in"/>
+          </div>
+          <div class="filter-row">
+            <label class="field-label" for="cfg-sh">SMTP host</label>
+            <input type="text" class="field-input" id="cfg-sh" placeholder="smtp.gmail.com"/>
+          </div>
+          <div class="filter-row">
+            <label class="field-label" for="cfg-sp">SMTP port</label>
+            <input type="number" class="field-input" id="cfg-sp" placeholder="587"/>
+          </div>
+          <div class="filter-row">
+            <label class="field-label" for="cfg-su">SMTP username</label>
+            <input type="email" class="field-input" id="cfg-su"/>
+          </div>
+          <div class="filter-row">
+            <label class="field-label" for="cfg-pw">SMTP password</label>
+            <input type="password" class="field-input" id="cfg-pw" placeholder="••••••••"/>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <button class="btn btn-primary btn-sm" onclick="saveConfig()">
+              <i class="ti ti-check" aria-hidden="true"></i> Save
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="testEmail()">
+              <i class="ti ti-send" aria-hidden="true"></i> Test Email
+            </button>
+          </div>
+          <div id="email-result" class="alert" style="display:none"></div>
+
+          <!-- SMTP tip -->
+          <details style="margin-top:12px">
+            <summary style="font-size:13px;color:var(--text2);cursor:pointer;user-select:none">
+              <i class="ti ti-help-circle" style="vertical-align:-2px"></i> Gmail / Outlook setup tips
+            </summary>
+            <div style="font-size:12px;color:var(--text2);margin-top:8px;line-height:1.7;background:var(--bg2);padding:10px;border-radius:var(--r-sm)">
+              <strong>Gmail:</strong> host <code>smtp.gmail.com</code> port <code>587</code><br>
+              Use an <a href="https://myaccount.google.com/apppasswords" target="_blank" style="color:var(--primary)">App Password</a>
+              (Google Account → Security → 2-Step Verification → App Passwords)<br><br>
+              <strong>Outlook / Hotmail:</strong> host <code>smtp.gmail.com</code> port <code>587</code><br>
+              Basic auth is disabled on Outlook — use Gmail instead or enable
+              <a href="https://admin.microsoft.com" target="_blank" style="color:var(--primary)">Authenticated SMTP</a> in M365 admin.
+            </div>
+          </details>
+        </div>
+
+        <!-- Auto-scrape -->
+        <div class="settings-card">
+          <h3 class="settings-card-title">
+            <i class="ti ti-clock" aria-hidden="true"></i> Auto-Scrape
+          </h3>
+          <div class="filter-row">
+            <label class="field-label" for="cfg-int">Interval (minutes)</label>
+            <input type="number" class="field-input" id="cfg-int" placeholder="180" min="30"/>
+          </div>
+          <div class="filter-row">
+            <label class="field-label" for="cfg-auto">Enabled</label>
+            <select class="field-input" id="cfg-auto">
+              <option value="true">Yes — run automatically</option>
+              <option value="false">No — manual only</option>
+            </select>
+          </div>
+          <div class="filter-row">
+            <label class="field-label" for="cfg-max">Max jobs per source</label>
+            <input type="number" class="field-input" id="cfg-max" placeholder="50" min="5" max="200"/>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="saveConfig()">
+            <i class="ti ti-check" aria-hidden="true"></i> Save
+          </button>
+        </div>
+
+        <!-- Change password -->
+        <div class="settings-card">
+          <h3 class="settings-card-title">
+            <i class="ti ti-key" aria-hidden="true"></i> Change Password
+          </h3>
+          <div class="filter-row">
+            <label class="field-label" for="pw-current">Current password</label>
+            <input type="password" class="field-input" id="pw-current" placeholder="••••••••"/>
+          </div>
+          <div class="filter-row">
+            <label class="field-label" for="pw-new">New password <small>(min 6 chars)</small></label>
+            <input type="password" class="field-input" id="pw-new" placeholder="••••••••"/>
+          </div>
+          <div class="filter-row">
+            <label class="field-label" for="pw-confirm">Confirm new password</label>
+            <input type="password" class="field-input" id="pw-confirm" placeholder="••••••••"/>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="changePassword()">
+            <i class="ti ti-check" aria-hidden="true"></i> Change Password
+          </button>
+          <div id="pw-result" class="alert" style="display:none"></div>
+        </div>
+
+        <!-- System info -->
+        <div class="settings-card">
+          <h3 class="settings-card-title">
+            <i class="ti ti-info-circle" aria-hidden="true"></i> System Info
+          </h3>
+          <dl style="font-size:13px;color:var(--text2);line-height:2.3">
+            <div class="flex" style="justify-content:space-between">
+              <dt>Backend</dt><dd><strong id="inf-be">—</strong></dd>
+            </div>
+            <div class="flex" style="justify-content:space-between">
+              <dt>Active sources</dt><dd><strong id="inf-src">—</strong></dd>
+            </div>
+            <div class="flex" style="justify-content:space-between">
+              <dt>Jobs cached</dt><dd><strong id="inf-jobs">—</strong></dd>
+            </div>
+            <div class="flex" style="justify-content:space-between">
+              <dt>Last scrape</dt><dd><strong id="inf-ls">—</strong></dd>
+            </div>
+            <div class="flex" style="justify-content:space-between">
+              <dt>Pending requests</dt><dd><strong id="inf-pr">—</strong></dd>
+            </div>
+          </dl>
+
+          <!-- Cache size bar -->
+          <div style="margin-top:12px">
+            <div class="flex" style="justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:4px">
+              <span>Cache usage</span>
+              <span id="cache-size-txt">— MB / 10 MB</span>
+            </div>
+            <div class="cache-bar-wrap">
+              <div class="cache-bar-fill" id="cache-bar-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="flex gap-2 flex-wrap" style="margin-top:14px">
+            <button class="btn btn-secondary btn-sm" onclick="loadStats(); loadCacheInfo()">
+              <i class="ti ti-refresh" aria-hidden="true"></i> Refresh
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="clearCache()">
+              <i class="ti ti-trash" aria-hidden="true"></i> Clear Cache
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="cfg-alert" class="alert alert-success" style="display:none">
+        <i class="ti ti-circle-check" aria-hidden="true"></i> Settings saved successfully.
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer class="site-footer" role="contentinfo">
+  <div class="footer-inner">
+    <span>AcademiQ — Real-time academic research job portal · No API key required</span>
+    <span>
+      Admin:
+      <a href="#" onclick="onAdminBtnClick(); return false">nishant.kk@outlook.in</a>
+      &nbsp;·&nbsp;
+      <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+    </span>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════
+     LOGIN MODAL
+══════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeLoginModal()" aria-label="Close login modal">
+      <i class="ti ti-x" aria-hidden="true"></i>
+    </button>
+
+    <div class="modal-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2L3 7l9 5 9-5-9-5zM3 17l9 5 9-5M3 12l9 5 9-5"/></svg>
+    </div>
+
+    <h2 class="modal-title" id="modal-title">Admin Login</h2>
+    <p class="modal-subtitle">Enter your credentials to access the admin panel</p>
+
+    <div class="filter-row">
+      <label class="field-label" for="login-email">Email</label>
+      <input type="email" class="field-input" id="login-email"
+             placeholder="nishant.kk@outlook.in"
+             value="nishant.kk@outlook.in"
+             autocomplete="username"/>
+    </div>
+    <div class="filter-row">
+      <label class="field-label" for="login-pw">Password</label>
+      <input type="password" class="field-input" id="login-pw"
+             placeholder="••••••••"
+             autocomplete="current-password"/>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.5rem" onclick="doLogin()">
+      <i class="ti ti-login" aria-hidden="true"></i> Login
+    </button>
+
+    <div id="login-err" class="alert alert-error" style="display:none">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i>
+      <span id="login-err-txt">Invalid credentials</span>
+    </div>
+
+    <p style="text-align:center;font-size:12px;color:var(--text3);margin-top:14px">
+      Default password:
+      <code style="background:var(--bg2);padding:2px 7px;border-radius:4px;border:1px solid var(--border)">admin123</code>
+      — change in Settings after login
+    </p>
+  </div>
+</div>
+
+<!-- App JavaScript -->
+<script src="/static/js/app.js"></script>
+</body>
+</html>
